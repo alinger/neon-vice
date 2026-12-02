@@ -1,0 +1,50 @@
+NEON VICE — 街边行人与主角角色资产许可
+
+1. 街边行人（assets/models/pedestrians/）
+   来源：Grab3D（https://grab3d.com）CC0 1.0 角色资产。
+   采用角色：
+   - Casual Man
+   - Casual Woman
+   - Businessman
+   - Hoodie Teen
+   - Construction Worker
+   - Elderly Woman
+   - Female Athlete
+   - Nurse
+   - Teen Boy（teen-character，本项目输出为 teen-boy-hi.glb）
+
+   原始页面：
+   https://grab3d.com/models/characters/man/
+   https://grab3d.com/models/characters/woman/
+   https://grab3d.com/models/characters/businessman/
+   https://grab3d.com/models/characters/hoodie-teen/
+   https://grab3d.com/models/characters/construction-worker/
+   https://grab3d.com/models/characters/elderly-woman/
+   https://grab3d.com/models/characters/female-athlete/
+   https://grab3d.com/models/characters/nurse/
+   https://grab3d.com/models/characters/teen-character/
+
+   许可：CC0 1.0 Universal（公共领域贡献）。原始资产按 CC0 条款使用，
+   本项目未对角色身份、品牌或第三方权利作额外主张。
+
+   修改说明（为适配实时游戏）：
+   - 在 Blender 中删除无权重辅助网格；
+   - 以 0.0002 阈值焊接 UV/法线接缝处的重合顶点；
+   - 减面到约 40,000 三角面；
+   - 基础色贴图提升/保留为 2048×2048，法线贴图 1024×1024，金属粗糙度贴图 512×512；
+   - 删除 run 动画，保留 walk 动画；
+   - 导出为单材质 GLB；
+   - 从 40k 成品再减面导出 8,000 三角面的 LOD1 GLB；
+   - 从 40k 成品再减面导出 2,000 三角面的 LOD2 GLB；
+   - 两档 LOD 均不重复打包贴图，运行时复用 40k 版本的材质与 UV。
+   - Teen Boy 同样经过焊接与 40k 减面，原始 2K 图集保留为 2K/1K/512。
+
+2. 主角赛博格（assets/models/cyborg-neon.glb）
+   来源：Grab3D Cyborg，CC0 1.0；原始文件保留为 assets/models/cyborg-rigged.glb，
+   已用 Blender 减面、补 idle/jump/cast 动画后导出。
+
+3. 街具（assets/models/hero-props.glb）
+   由本项目在 Blender 中建模并导出，随项目按 MIT License 使用。
+
+4. 项目代码、场景、载具、程序化纹理与音频
+   原创或程序化生成，采用 MIT License。
