@@ -976,12 +976,26 @@ html, body {
   box-shadow: 0 0 32px rgba(255, 63, 158, 0.35);
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
-.btn-primary span {
+.btn-primary > span:not(.btn-label) {
   font-family: var(--font-cond);
   font-size: 8px;
   letter-spacing: 0.34em;
   opacity: 0.55;
   margin-top: 3px;
+}
+.btn-primary .btn-label {
+  font: inherit;
+  letter-spacing: inherit;
+  opacity: 1;
+  margin: 0;
+}
+.btn-lang {
+  min-width: 64px;
+  text-align: center;
+  letter-spacing: 0.14em;
+}
+.controls-grid em {
+  font-style: normal;
 }
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(255, 63, 158, 0.55); filter: brightness(1.08); }
 .btn-primary:active { transform: translateY(0); }

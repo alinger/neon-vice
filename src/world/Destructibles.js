@@ -127,33 +127,33 @@ export class DestructibleSystem {
   buildStreet() {
     // Starter cluster: right of the spawn view, close enough to test
     // immediately but pushed far enough off the walk line to avoid blocking.
-    this.addCrate(-14.32, -200.8, 0.18, { label: '霓虹木箱', points: 60, hp: 2 });
-    this.addConePair(-14.62, -205.2, 0.4, { label: '路锥', points: 30, hp: 1 });
+    this.addCrate(-14.32, -200.8, 0.18, { label: 'neon_crate', points: 60, hp: 2 });
+    this.addConePair(-14.62, -205.2, 0.4, { label: 'traffic_cone', points: 30, hp: 1 });
 
     // Existing hero-block clutter, now breakable and collidable.
-    this.addCrate(-16.1, -218.0, -0.12, { label: '霓虹木箱', points: 60, hp: 2 });
-    this.addCrate(-16.1, -186.0, Math.PI / 2, { label: '霓虹木箱', points: 60, hp: 2 });
-    this.addCrate(-16.1, -160.0, 0.25, { label: '霓虹木箱', points: 60, hp: 2 });
-    this.addBagPile(-15.2, -179.3, { label: '垃圾袋堆', points: 35, hp: 1 });
-    this.addSign(-15.12, -166.2, { label: 'A 字灯牌', points: 70, hp: 2 });
+    this.addCrate(-16.1, -218.0, -0.12, { label: 'neon_crate', points: 60, hp: 2 });
+    this.addCrate(-16.1, -186.0, Math.PI / 2, { label: 'neon_crate', points: 60, hp: 2 });
+    this.addCrate(-16.1, -160.0, 0.25, { label: 'neon_crate', points: 60, hp: 2 });
+    this.addBagPile(-15.2, -179.3, { label: 'trash_bags', points: 35, hp: 1 });
+    this.addSign(-15.12, -166.2, { label: 'a_sign', points: 70, hp: 2 });
 
     // New sidewalk clutter along the hero block.
-    this.addPallet(-18.65, -185.0, { label: '木托盘', points: 70, hp: 3 });
-    this.addBarrel(-19.05, -191.5, { label: '废油桶', points: 60, hp: 2 });
-    this.addPanel(-18.4, -172.0, { label: '霓虹广告牌', points: 75, hp: 2 });
-    this.addCardboard(-18.7, -158.0, { label: '纸箱堆', points: 30, hp: 1 });
-    this.addTireStack(-18.9, -151.0, { label: '旧轮胎', points: 50, hp: 2 });
+    this.addPallet(-18.65, -185.0, { label: 'wood_pallet', points: 70, hp: 3 });
+    this.addBarrel(-19.05, -191.5, { label: 'oil_barrel', points: 60, hp: 2 });
+    this.addPanel(-18.4, -172.0, { label: 'neon_billboard', points: 75, hp: 2 });
+    this.addCardboard(-18.7, -158.0, { label: 'cardboard', points: 30, hp: 1 });
+    this.addTireStack(-18.9, -151.0, { label: 'tires', points: 50, hp: 2 });
 
     // Second wave: heavier street furniture that makes the block feel
     // inhabited, plus a couple of things that are more satisfying to break.
-    this.addTrashBin(-15.05, -199.0, 0.2, { label: '金属垃圾桶', points: 45, hp: 1 });
-    this.addDumpster(-18.25, -196.6, Math.PI, { label: '工业垃圾箱', points: 90, hp: 3 });
-    this.addNewsBox(-14.95, -211.2, Math.PI, { label: '报刊箱', points: 40, hp: 1 });
-    this.addVending(-18.45, -211.8, Math.PI / 2, { label: '霓虹贩卖机', points: 85, hp: 3 });
-    this.addBarricade(-13.35, -193.8, Math.PI + 0.12, { label: '施工路障', points: 95, hp: 2 });
-    this.addCrateStack(-18.55, -182.6, -0.18, { label: '堆叠货箱', points: 100, hp: 3 });
-    this.addDumpster(-18.30, -169.2, Math.PI, { label: '工业垃圾箱', points: 90, hp: 3 });
-    this.addVending(-18.40, -156.8, Math.PI / 2, { label: '霓虹贩卖机', points: 85, hp: 3 });
+    this.addTrashBin(-15.05, -199.0, 0.2, { label: 'trash_bin', points: 45, hp: 1 });
+    this.addDumpster(-18.25, -196.6, Math.PI, { label: 'dumpster', points: 90, hp: 3 });
+    this.addNewsBox(-14.95, -211.2, Math.PI, { label: 'news_box', points: 40, hp: 1 });
+    this.addVending(-18.45, -211.8, Math.PI / 2, { label: 'vending', points: 85, hp: 3 });
+    this.addBarricade(-13.35, -193.8, Math.PI + 0.12, { label: 'barricade', points: 95, hp: 2 });
+    this.addCrateStack(-18.55, -182.6, -0.18, { label: 'crate_stack', points: 100, hp: 3 });
+    this.addDumpster(-18.30, -169.2, Math.PI, { label: 'dumpster', points: 90, hp: 3 });
+    this.addVending(-18.40, -156.8, Math.PI / 2, { label: 'vending', points: 85, hp: 3 });
   }
 
   buildJunctionBoxes() {
@@ -230,9 +230,8 @@ export class DestructibleSystem {
     );
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
-    const name = district?.name || '街区';
     return this.addProp({
-      label: `${name}电箱`,
+      label: 'emp_box',
       points: 0,
       hp: 2,
       group,
@@ -282,7 +281,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '霓虹木箱', points: opts.points || 60, hp: opts.hp || 2, group,
+      label: opts.label || 'neon_crate', points: opts.points || 60, hp: opts.hp || 2, group,
       colliderHalf: new THREE.Vector3(0.40, 0.37, 0.31), colliderY: 0.37,
       debrisColor: 0x2ce7ff, altColor: 0x17131d, flashColor: '#8ff6ff',
     });
@@ -301,7 +300,7 @@ export class DestructibleSystem {
     group.add(mergedMesh(geos, this.mats.bag));
     group.position.set(x, 0, z);
     return this.addProp({
-      label: opts.label || '垃圾袋堆', points: opts.points || 35, hp: opts.hp || 1, group,
+      label: opts.label || 'trash_bags', points: opts.points || 35, hp: opts.hp || 1, group,
       colliderHalf: new THREE.Vector3(0.54, 0.28, 0.46), colliderY: 0.28,
       debrisColor: 0x1a1721, flashColor: '#c9a7ff',
     });
@@ -321,7 +320,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = Math.PI / 2;
     return this.addProp({
-      label: opts.label || 'A 字灯牌', points: opts.points || 70, hp: opts.hp || 2, group,
+      label: opts.label || 'a_sign', points: opts.points || 70, hp: opts.hp || 2, group,
       colliderHalf: new THREE.Vector3(0.50, 0.66, 0.14), colliderY: 0.66,
       debrisColor: 0xffb45c, altColor: 0x2b1d16, flashColor: '#ffd39a',
     });
@@ -342,7 +341,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = 0.16;
     return this.addProp({
-      label: opts.label || '木托盘', points: opts.points || 70, hp: opts.hp || 3, group,
+      label: opts.label || 'wood_pallet', points: opts.points || 70, hp: opts.hp || 3, group,
       colliderHalf: new THREE.Vector3(0.60, 0.18, 0.46), colliderY: 0.18,
       debrisColor: 0x7a4e30, altColor: 0x2b1d16, flashColor: '#ffc58e',
     });
@@ -362,7 +361,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = 0.35;
     return this.addProp({
-      label: opts.label || '废油桶', points: opts.points || 60, hp: opts.hp || 2, group,
+      label: opts.label || 'oil_barrel', points: opts.points || 60, hp: opts.hp || 2, group,
       colliderHalf: new THREE.Vector3(0.36, 0.44, 0.36), colliderY: 0.44,
       debrisColor: 0xffb45c, altColor: 0x30343d, flashColor: '#ffd49a',
     });
@@ -386,7 +385,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = Math.PI / 2;
     return this.addProp({
-      label: opts.label || '霓虹广告牌', points: opts.points || 75, hp: opts.hp || 2, group,
+      label: opts.label || 'neon_billboard', points: opts.points || 75, hp: opts.hp || 2, group,
       colliderHalf: new THREE.Vector3(0.53, 0.76, 0.16), colliderY: 0.76,
       debrisColor: 0xff3f9e, altColor: 0x1b1e27, flashColor: '#ff9dda',
     });
@@ -406,7 +405,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = -0.2;
     return this.addProp({
-      label: opts.label || '纸箱堆', points: opts.points || 30, hp: opts.hp || 1, group,
+      label: opts.label || 'cardboard', points: opts.points || 30, hp: opts.hp || 1, group,
       colliderHalf: new THREE.Vector3(0.54, 0.42, 0.42), colliderY: 0.42,
       debrisColor: 0x8a5a38, altColor: 0x5a3a24, flashColor: '#e0b17d',
     });
@@ -425,7 +424,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = 0.5;
     return this.addProp({
-      label: opts.label || '旧轮胎', points: opts.points || 50, hp: opts.hp || 2, group,
+      label: opts.label || 'tires', points: opts.points || 50, hp: opts.hp || 2, group,
       colliderHalf: new THREE.Vector3(0.40, 0.30, 0.40), colliderY: 0.30,
       debrisColor: 0x202028, altColor: 0x30343d, flashColor: '#bfa4ff',
     });
@@ -451,7 +450,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '路锥', points: opts.points || 30, hp: opts.hp || 1, group,
+      label: opts.label || 'traffic_cone', points: opts.points || 30, hp: opts.hp || 1, group,
       colliderHalf: new THREE.Vector3(0.42, 0.26, 0.42), colliderY: 0.26,
       debrisColor: 0xe76525, altColor: 0xcfc9bd, flashColor: '#ffb06a',
     });
@@ -481,7 +480,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '工业垃圾箱', points: opts.points || 90, hp: opts.hp || 3, group,
+      label: opts.label || 'dumpster', points: opts.points || 90, hp: opts.hp || 3, group,
       colliderHalf: new THREE.Vector3(0.72, 0.50, 0.52), colliderY: 0.50,
       debrisColor: 0x3f7c6a, altColor: 0x1a2421, flashColor: '#91ffd8',
     });
@@ -517,7 +516,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '霓虹贩卖机', points: opts.points || 85, hp: opts.hp || 3, group,
+      label: opts.label || 'vending', points: opts.points || 85, hp: opts.hp || 3, group,
       colliderHalf: new THREE.Vector3(0.52, 0.96, 0.34), colliderY: 0.96,
       debrisColor: 0x2ce7ff, altColor: 0x1a1e2b, flashColor: '#a8f7ff',
     });
@@ -539,7 +538,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '报刊箱', points: opts.points || 40, hp: opts.hp || 1, group,
+      label: opts.label || 'news_box', points: opts.points || 40, hp: opts.hp || 1, group,
       colliderHalf: new THREE.Vector3(0.27, 0.34, 0.24), colliderY: 0.34,
       debrisColor: 0x4e7ca0, altColor: 0x27415a, flashColor: '#9ecfff',
     });
@@ -567,7 +566,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '施工路障', points: opts.points || 95, hp: opts.hp || 2, group,
+      label: opts.label || 'barricade', points: opts.points || 95, hp: opts.hp || 2, group,
       colliderHalf: new THREE.Vector3(0.82, 0.52, 0.24), colliderY: 0.52,
       debrisColor: 0xe76525, altColor: 0xd7d3c8, flashColor: '#ffb06a',
     });
@@ -589,7 +588,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '堆叠货箱', points: opts.points || 100, hp: opts.hp || 3, group,
+      label: opts.label || 'crate_stack', points: opts.points || 100, hp: opts.hp || 3, group,
       colliderHalf: new THREE.Vector3(0.44, 0.60, 0.35), colliderY: 0.60,
       debrisColor: 0x2ce7ff, altColor: 0x17131d, flashColor: '#8ff6ff',
     });
@@ -610,7 +609,7 @@ export class DestructibleSystem {
     group.position.set(x, 0, z);
     group.rotation.y = rotY;
     return this.addProp({
-      label: opts.label || '金属垃圾桶', points: opts.points || 45, hp: opts.hp || 1, group,
+      label: opts.label || 'trash_bin', points: opts.points || 45, hp: opts.hp || 1, group,
       colliderHalf: new THREE.Vector3(0.32, 0.43, 0.32), colliderY: 0.43,
       debrisColor: 0x9aa3ad, altColor: 0x3b414b, flashColor: '#cfefff',
     });

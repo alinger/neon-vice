@@ -16,6 +16,9 @@ import { WeaponSystem } from '../game/WeaponSystem.js';
 import { DestructibleSystem } from '../world/Destructibles.js';
 import { PedestrianSystem } from '../world/Pedestrians.js';
 import { HUD, fmtTime, fmtScore } from '../ui/HUD.js';
+import {
+  abilityName, districtName, propName, securityLabel, t,
+} from '../ui/i18n.js';
 import { GameAudio } from '../audio/Audio.js';
 import { HACK, HACK_STATES } from '../game/GameConfig.js';
 import { LineOfSight } from '../game/LineOfSight.js';
@@ -139,8 +142,13 @@ export class Game {
       onFreeRoam: () => this.freeRoam(),
       onQuit: () => this.quitToTitle(),
       onToggleMute: () => this.toggleMute(),
+      onToggleLang: () => {
+        if (this.status === 'playing' || this.status === 'paused' || this.status === 'won') {
+          this.updateHud();
+        }
+      },
     });
-    this.hud.setLoadProgress(0.05, '正在点亮海岸线…');
+    this.hud.setLoadProgress(0.05, t('load.boot'));
     this.hud.setMuteLabel(false);
 
     this.audio = new GameAudio();
@@ -150,12 +158,12 @@ export class Game {
     this.scene.add(this.effectsGroup);
 
     await this.nextFrame();
-    this.hud.setLoadProgress(0.12, '生成 600×600 米街区…');
+    this.hud.setLoadProgress(0.12, t('load.city'));
     await this.nextFrame();
 
     this.city = buildCity(this.scene, this.renderer);
     this.los = new LineOfSight(this.city.colliders);
-    this.hud.setLoadProgress(0.34, '铺装道路与霓虹招牌…');
+    this.hud.setLoadProgress(0.34, t('load.roads'));
     await this.nextFrame();
 
     this.destructibles = new DestructibleSystem({
@@ -164,14 +172,14 @@ export class Game {
       onBreak: (prop) => this.handlePropBreak(prop),
     });
     this.pedestrians = new PedestrianSystem({ scene: this.scene, city: this.city });
-    this.hud.setLoadProgress(0.44, '载入街坊模型与行走姿态…');
+    this.hud.setLoadProgress(0.44, t('load.models'));
     await this.nextFrame();
     try {
       await this.pedestrians.init();
     } catch (err) {
       console.warn('Street crowd could not be loaded', err);
     }
-    this.hud.setLoadProgress(0.52, '布置街角人群…');
+    this.hud.setLoadProgress(0.52, t('load.crowd'));
     await this.nextFrame();
 
     this.player = new PlayerSystem({
@@ -184,7 +192,7 @@ export class Game {
     });
     this.player.onDamage = (amount, pos) => this.handlePlayerDamage(amount, pos);
     this.player.onDeath = () => this.handleDeath();
-    this.hud.setLoadProgress(0.48, '接入角色控制器…');
+    this.hud.setLoadProgress(0.48, t('load.player'));
     await this.nextFrame();
     await this.player.init();
     this.destructibles.attachColliders(this.player.controller);
@@ -214,7 +222,7 @@ export class Game {
       });
     }
     this.hud.previewMinimap(this.city);
-    this.hud.setLoadProgress(0.58, '部署巡逻无人机…');
+    this.hud.setLoadProgress(0.58, t('load.drones'));
     await this.nextFrame();
 
     this.drones = new DroneSystem({
@@ -230,7 +238,7 @@ export class Game {
       points: this.city.chips,
       onCollect: () => this.handleChip(),
     });
-    this.hud.setLoadProgress(0.7, '布置霓虹芯片与街灯…');
+    this.hud.setLoadProgress(0.7, t('load.chips'));
     await this.nextFrame();
 
     this.abilities = new AbilitySystem({
@@ -259,12 +267,12 @@ export class Game {
       onPropHit: (prop, amount, source) => this.destructibles.damage(prop, amount, source),
     });
     this.weapon.onReloadDone = () => this.audio.reloadGun();
-    this.hud.setLoadProgress(0.8, '启动载具物理…');
+    this.hud.setLoadProgress(0.8, t('load.vehicles'));
     await this.nextFrame();
 
     this.vehicles = new WorldVehicles({ scene: this.scene, player: this.player, city: this.city });
     await this.vehicles.init();
-    this.hud.setLoadProgress(0.9, '合成 Synthwave 音轨…');
+    this.hud.setLoadProgress(0.9, t('load.audio'));
     await this.nextFrame();
 
     this.composer = new EffectComposer(this.renderer);
@@ -281,7 +289,7 @@ export class Game {
 
     this.player.setInputEnabled(false);
     this.player.setPointerActive(false);
-    this.hud.setLoadProgress(1, '准备就绪');
+    this.hud.setLoadProgress(1, t('load.ready'));
     await this.nextFrame();
     this.hud.finishLoading();
     this.status = 'title';
@@ -362,7 +370,7 @@ export class Game {
       e.preventDefault();
       if (this.player.dead) return;
       if (this.player.isDriving) {
-        this.hud.toast('载具中无法蹲伏', 'warn');
+        this.hud.toast(t('toast.noCrouchDrive'), 'warn');
         return;
       }
       this.player.toggleCrouch();
@@ -377,7 +385,7 @@ export class Game {
     if (e.code === 'KeyQ' || e.code === 'KeyR' || e.code === 'KeyF') {
       if (this.player.dead) return;
       if (this.player.isDriving) {
-        this.hud.toast('载具中无法施放技能', 'warn');
+        this.hud.toast(t('toast.noAbilityDrive'), 'warn');
         return;
       }
       const id = e.code === 'KeyQ' ? 'pulse' : e.code === 'KeyR' ? 'field' : 'lance';
@@ -447,15 +455,15 @@ export class Game {
   queueIntro() {
     this.clearIntro();
     const lines = [
-      [700, '海岸线已接入。六座接入节点等待接管。', 'info'],
-      [2600, 'Q / R / F 选择技能 · 左键射击，选中技能后左键释放', 'info'],
-      [4600, '靠近终端后长按 H 破解，小心巡逻无人机。', 'warn'],
-      [6500, 'NEON-9 已上膛 · 街边木箱、垃圾桶、贩卖机都能打碎', 'good'],
+      [700, 'toast.intro1', 'info'],
+      [2600, 'toast.intro2', 'info'],
+      [4600, 'toast.intro3', 'warn'],
+      [6500, 'toast.intro4', 'good'],
     ];
-    for (const [t, text, kind] of lines) {
+    for (const [delay, key, kind] of lines) {
       this.introTimers.push(setTimeout(() => {
-        if (this.status === 'playing') this.hud.toast(text, kind);
-      }, t));
+        if (this.status === 'playing') this.hud.toast(t(key), kind);
+      }, delay));
     }
   }
 
@@ -574,7 +582,7 @@ export class Game {
     this.player.invulnerable = 2;
     this.audio.pauseDuck(false);
     this.requestPointer();
-    this.hud.toast('自由探索已开启 · 城市归你', 'good');
+    this.hud.toast(t('toast.freeRoam'), 'good');
   }
 
   quitToTitle() {
@@ -640,10 +648,10 @@ export class Game {
     if (entering) {
       this.player?.setCrouch(false);
       this.audio.startEngine();
-      this.hud.toast('载具已接入 · 沿主大道兜风', 'good');
+      this.hud.toast(t('toast.vehicleIn'), 'good');
     } else {
       this.audio.stopEngine();
-      this.hud.toast('已离开载具');
+      this.hud.toast(t('toast.vehicleOut'));
     }
   }
 
@@ -652,16 +660,15 @@ export class Game {
     if (e.type === 'queryDestructibles') return this.destructibles.query();
     if (e.type === 'arm') {
       this.audio.ui();
-      this.hud.toast(`已装填 ${this.abilities.abilities[e.id].name}`, 'info');
+      this.hud.toast(t('toast.armed', { name: abilityName(e.id) }), 'info');
     } else if (e.type === 'cancel') {
       // silent
     } else if (e.type === 'denied') {
       this.audio.denied();
-      const a = this.abilities.abilities[e.id];
-      if (e.reason === 'cooldown') this.hud.toast(`${a.name} 冷却中`, 'warn');
-      else if (e.reason === 'energy') this.hud.toast('能量不足', 'warn');
-      else if (e.reason === 'blocked') this.hud.toast('目标被遮挡 · 换个角度', 'warn');
-      else this.hud.toast('目标距离不合法', 'warn');
+      if (e.reason === 'cooldown') this.hud.toast(t('toast.cooldown', { name: abilityName(e.id) }), 'warn');
+      else if (e.reason === 'energy') this.hud.toast(t('toast.noEnergy'), 'warn');
+      else if (e.reason === 'blocked') this.hud.toast(t('toast.blocked'), 'warn');
+      else this.hud.toast(t('toast.badRange'), 'warn');
     } else if (e.type === 'cast') {
       this.hud.flashCast();
       if (e.id === 'pulse') this.audio.castPulse();
@@ -690,7 +697,7 @@ export class Game {
   handlePlayerDamage(amount, pos) {
     this.hud.damage(this.damageDirection(pos));
     this.audio.hit();
-    if (this.player.shield < 30) this.hud.toast('护盾临界 · 寻找掩体', 'warn');
+    if (this.player.shield < 30) this.hud.toast(t('toast.shieldLow'), 'warn');
 
     const term = this.hackTerminal;
     if (!term || term.hacked) return;
@@ -703,9 +710,9 @@ export class Game {
     if (this.elapsed - this.lastHackInterruptToast > 0.35) {
       this.lastHackInterruptToast = this.elapsed;
       if (result === 'overload') {
-        this.hud.toast('信号过载 · 松开 H 重试', 'warn');
+        this.hud.toast(t('toast.overload'), 'warn');
       } else {
-        this.hud.toast(`信道受击 · 完整度 ${Math.round(term.hackIntegrity)}`, 'warn');
+        this.hud.toast(t('toast.channelHit', { n: Math.round(term.hackIntegrity) }), 'warn');
       }
     }
   }
@@ -722,7 +729,7 @@ export class Game {
     if (this.combo > 1 || this.elapsed - this.lastDroneToast > 7) {
       this.lastDroneToast = this.elapsed;
       const label = this.combo > 1 ? `CHAIN ×${this.combo} · ` : '';
-      this.hud.toast(`无人机离线 · ${label}+${bonus}`, 'good');
+      this.hud.toast(t('toast.droneDown', { label, bonus }), 'good');
     }
   }
 
@@ -735,8 +742,8 @@ export class Game {
       const duration = Number(prop.emp.duration) || 4;
       const affected = this.drones.emp(prop.position, radius, duration);
       this.empFeedback = { timer: duration, radius, affected };
-      const targetText = affected > 0 ? `${affected} 架离线` : '范围内无目标';
-      this.hud.toast(`EMP 放电 · ${radius} 米 · ${duration} 秒窗口 · ${targetText}`, 'good');
+      const targets = affected > 0 ? t('toast.empHit', { n: affected }) : t('toast.empNone');
+      this.hud.toast(t('toast.emp', { radius, duration, targets }), 'good');
       return;
     }
     this.score += prop.points;
@@ -744,7 +751,7 @@ export class Game {
     this.abilities.shake = Math.max(this.abilities.shake, 0.28);
     if (this.elapsed - this.lastPropToast > 0.9) {
       this.lastPropToast = this.elapsed;
-      this.hud.toast(`${prop.label} 碎裂 · +${prop.points}`, 'good');
+      this.hud.toast(t('toast.propBreak', { name: propName(prop.label), points: prop.points }), 'good');
     }
   }
 
@@ -754,7 +761,11 @@ export class Game {
     this.nextHackBonus = Math.min(1.5, Math.round((this.nextHackBonus + 0.15) * 100) / 100);
     this.abilities.addEnergy(15);
     this.audio.pickup();
-    this.hud.toast(`霓虹芯片 +120 · ${this.chips}/${this.pickups.total} · 下一节点 -${this.nextHackBonus.toFixed(1)}s`, 'good');
+    this.hud.toast(t('toast.chip', {
+      chips: this.chips,
+      total: this.pickups.total,
+      bonus: this.nextHackBonus.toFixed(1),
+    }), 'good');
   }
 
   handleTerminalComplete(term) {
@@ -767,7 +778,10 @@ export class Game {
     // W3: capture and sleep the node's patrol in the same frame.
     const dormant = this.drones.suppressTerminal(term.id);
     this.audio.complete();
-    this.hud.toast(`${term.name} 已接管 · ${dormant} 架无人机休眠 · +1200`, 'good');
+    this.hud.toast(t('toast.nodeDone', {
+      name: districtName(term.id),
+      dormant,
+    }), 'good');
     if (this.terminals.allHacked && !this.winAt) {
       this.winAt = this.elapsed + 2.4;
       setTimeout(() => {
@@ -791,7 +805,7 @@ export class Game {
     this.hackJamCount = 0;
     this.terminals.resetProgress();
     this.audio.hit();
-    this.hud.toast('信号中断 · 扣除 250 分', 'warn');
+    this.hud.toast(t('toast.dead'), 'warn');
   }
 
   respawn() {
@@ -801,7 +815,7 @@ export class Game {
     this.player.invulnerable = 2.4;
     this.player.setInputEnabled(true);
     this.hud.setDeath(false);
-    this.hud.toast('连接已恢复 · 回到海岸线', 'good');
+    this.hud.toast(t('toast.respawn'), 'good');
     this.requestPointer();
   }
 
@@ -835,23 +849,23 @@ export class Game {
 
   rankStatus() {
     if (this.elapsed > 360) {
-      return { tone: 'lost', text: 'S/A 已失效 · B' };
+      return { tone: 'lost', text: t('rank.abFailed') };
     }
     if (this.deaths > 0) {
-      return { tone: 'lost', text: 'S 已失效 · A 06:00' };
+      return { tone: 'lost', text: t('rank.deaths') };
     }
     if (this.elapsed > 240) {
-      return { tone: 'lost', text: 'S 已超时 · A 06:00' };
+      return { tone: 'lost', text: t('rank.timeOut') };
     }
     if (this.chips < 10) {
       return {
         tone: 'gap',
-        text: `S 还差 ${10 - this.chips} 枚芯片 · 剩余 ${fmtTime(240 - this.elapsed)}`,
+        text: t('rank.needChips', { n: 10 - this.chips, time: fmtTime(240 - this.elapsed) }),
       };
     }
     return {
       tone: 'lead',
-      text: `S 剩余 ${fmtTime(240 - this.elapsed)} · 芯片 ${this.chips}/10 · 死亡 0`,
+      text: t('rank.ready', { time: fmtTime(240 - this.elapsed), chips: this.chips }),
     };
   }
 
@@ -1085,23 +1099,26 @@ export class Game {
         const term = this.hackTerminal;
         const tState = term.hackState || HACK_STATES.IDLE;
         const remaining = Math.max(0, term.interruptUntil - this.elapsed);
-        let title = '长按 H 破解接入节点';
-        let sub = `${term.name} · ${term.tag}`;
+        const name = districtName(term.id);
+        let title = t('ix.holdHack');
+        let sub = t('ix.termSub', { name, tag: term.tag });
         if (tState === HACK_STATES.JAMMED) {
-          title = `信号干扰 · 清除 ${term.jamCount} 架无人机`;
-          sub = `${term.name} · 安全半径 ${Math.round(term.safeRadius)}m`;
+          title = t('ix.jam', { n: term.jamCount });
+          sub = t('ix.jamSub', { name, r: Math.round(term.safeRadius) });
         } else if (tState === HACK_STATES.CHANNEL) {
-          title = `正在破解接入节点… ${Math.round(term.progress * 100)}%`;
-          sub = `${term.name} · 保持按住 H`;
+          title = t('ix.channel', { pct: Math.round(term.progress * 100) });
+          sub = t('ix.channelSub', { name });
         } else if (tState === HACK_STATES.INTERRUPTED) {
-          title = `信道受击 · 完整度 ${Math.round(term.hackIntegrity)}`;
-          sub = `锁 ${remaining.toFixed(1)} 秒后可继续`;
+          title = t('ix.hit', { n: Math.round(term.hackIntegrity) });
+          sub = t('ix.hitSub', { s: remaining.toFixed(1) });
         } else if (tState === HACK_STATES.OVERLOAD) {
-          title = term.mustRelease ? '信号过载 · 松开 H 重试' : `信号过载 · ${remaining.toFixed(1)} 秒后恢复`;
-          sub = `${term.name} · 完整度 0`;
+          title = term.mustRelease
+            ? t('ix.overloadRelease')
+            : t('ix.overloadWait', { s: remaining.toFixed(1) });
+          sub = t('ix.overloadSub', { name });
         } else if (term.progress > 0) {
-          title = '长按 H 继续破解接入节点';
-          sub = `${term.name} · 已保持 ${Math.round(term.progress * 100)}%`;
+          title = t('ix.continue');
+          sub = t('ix.continueSub', { name, pct: Math.round(term.progress * 100) });
         }
         interaction = {
           key: 'H',
@@ -1116,8 +1133,8 @@ export class Game {
       } else if (this.player.nearVehicle && !this.player.isDriving) {
         interaction = {
           key: 'E',
-          title: '进入载具',
-          sub: 'NEON RUNNER · 按 E 上车',
+          title: t('interaction.enterVehicle'),
+          sub: t('interaction.enterVehicleSub'),
           progress: 0,
         };
       }
@@ -1133,40 +1150,45 @@ export class Game {
       this.threatHold = Math.max(0, this.threatHold - (this.lastFrame || 0.016));
     }
 
-    let objective = { text: '前往最近的接入节点', tone: 'lead' };
+    let objective = { text: t('obj.default'), tone: 'lead' };
     const nearestDist = nearest
       ? Math.round(Math.hypot(nearest.position.x - pos.x, nearest.position.z - pos.z))
       : 0;
+    const nearestLabel = nearest ? districtName(nearest.id) : '';
     if (this.status === 'won') {
-      objective = { text: '链路已切断 · 六座节点归你', tone: 'done' };
+      objective = { text: t('obj.won'), tone: 'done' };
     } else if (this.player.dead) {
-      objective = { text: '信号中断 · 等待重连', tone: 'hot' };
+      objective = { text: t('obj.dead'), tone: 'hot' };
     } else if (this.player.isDriving) {
       objective = nearest
-        ? { text: `驾驶至${nearest.name} · ${nearestDist}m`, tone: 'lead' }
-        : { text: '返回海岸线 · 等待结算', tone: 'done' };
+        ? { text: t('obj.driveTo', { name: nearestLabel, dist: nearestDist }), tone: 'lead' }
+        : { text: t('obj.returnCoast'), tone: 'done' };
     } else if (this.hackTerminal) {
       const term = this.hackTerminal;
+      const termLabel = districtName(term.id);
       const tState = term.hackState || HACK_STATES.IDLE;
       const remaining = Math.max(0, term.interruptUntil - this.elapsed);
       const pct = Math.round(term.progress * 100);
       if (tState === HACK_STATES.JAMMED) {
-        objective = { text: `清除 ${term.jamCount} 架无人机 · 再破解`, tone: 'hot' };
+        objective = { text: t('obj.clearDrones', { n: term.jamCount }), tone: 'hot' };
       } else if (tState === HACK_STATES.CHANNEL) {
-        objective = { text: `破解${term.name} · ${pct}%`, tone: 'warn' };
+        objective = { text: t('obj.hacking', { name: termLabel, pct }), tone: 'warn' };
       } else if (tState === HACK_STATES.INTERRUPTED) {
-        objective = { text: `保持位置 · ${remaining.toFixed(1)}s 后继续`, tone: 'warn' };
+        objective = { text: t('obj.hold', { s: remaining.toFixed(1) }), tone: 'warn' };
       } else if (tState === HACK_STATES.OVERLOAD) {
-        objective = { text: term.mustRelease ? '松开 H · 等待信道恢复' : '信道过载 · 等待恢复', tone: 'hot' };
+        objective = {
+          text: term.mustRelease ? t('obj.releaseH') : t('obj.overloadWait'),
+          tone: 'hot',
+        };
       } else if (term.progress > 0) {
-        objective = { text: `继续破解${term.name} · ${pct}%`, tone: 'warn' };
+        objective = { text: t('obj.continueHack', { name: termLabel, pct }), tone: 'warn' };
       } else {
-        objective = { text: `长按 H · 破解${term.name}`, tone: 'lead' };
+        objective = { text: t('obj.holdH', { name: termLabel }), tone: 'lead' };
       }
     } else if (nearest) {
-      objective = { text: `前往${nearest.name} · ${nearestDist}m`, tone: 'lead' };
+      objective = { text: t('obj.goTo', { name: nearestLabel, dist: nearestDist }), tone: 'lead' };
     } else if (this.terminals.hackedCount >= list.length) {
-      objective = { text: '链路断电中 · 等待结算', tone: 'done' };
+      objective = { text: t('obj.settling'), tone: 'done' };
     }
 
     this.hud.update({
@@ -1199,7 +1221,9 @@ export class Game {
       terminals: {
         hacked: this.terminals.hackedCount,
         list,
-        nearestName: nearest ? `${nearest.name} · ${Math.round(Math.hypot(nearest.position.x - pos.x, nearest.position.z - pos.z))}m` : '所有节点已接管',
+        nearestName: nearest
+          ? `${districtName(nearest.id)} · ${Math.round(Math.hypot(nearest.position.x - pos.x, nearest.position.z - pos.z))}m`
+          : t('nodes.done'),
       },
       chips: {
         collected: this.pickups.collectedCount,
@@ -1215,8 +1239,8 @@ export class Game {
       rank: this.rankStatus(),
       camera: this.camera,
       waypoint: nearest ? {
-        name: nearest.name,
-        secLabel: nearest.secLabel,
+        name: districtName(nearest.id),
+        secLabel: securityLabel(nearest.id),
         hack: this.hackDurationFor(nearest),
         distance: Math.hypot(nearest.position.x - pos.x, nearest.position.z - pos.z),
         position: nearest.position,
