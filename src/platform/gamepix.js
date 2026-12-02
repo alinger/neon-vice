@@ -19,6 +19,13 @@ export function gamepixLang() {
 export function loading(percentage) {
   if (!hasApi()) return;
   try {
+    if (typeof window !== 'undefined') {
+      window.__gpBootLoading = true;
+      if (window.__gpEarlyLoad) {
+        clearInterval(window.__gpEarlyLoad);
+        window.__gpEarlyLoad = null;
+      }
+    }
     const n = Math.max(0, Math.min(100, Math.round(Number(percentage) || 0)));
     window.GamePix.lifecycle?.loading?.(n);
   } catch {
@@ -29,6 +36,13 @@ export function loading(percentage) {
 export async function loaded() {
   if (!hasApi()) return;
   try {
+    if (typeof window !== 'undefined') {
+      window.__gpBootLoading = true;
+      if (window.__gpEarlyLoad) {
+        clearInterval(window.__gpEarlyLoad);
+        window.__gpEarlyLoad = null;
+      }
+    }
     await window.GamePix.lifecycle?.loaded?.();
   } catch {
     /* ignore — never block boot */

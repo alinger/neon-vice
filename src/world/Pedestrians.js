@@ -42,39 +42,30 @@ import teenBoyLod2Url from '../../assets/models/pedestrians/teen-boy-lod2.glb?ur
 const MODEL_DEFS = {
   'casual-man': {
     url: casualManUrl, lodUrl: casualManLod1Url, lod2Url: casualManLod2Url, gender: 'male', height: 1.80,
-    source: 'https://grab3d.com/models/characters/man/',
   },
   businessman: {
     url: businessmanUrl, lodUrl: businessmanLod1Url, lod2Url: businessmanLod2Url, gender: 'male', height: 1.82,
-    source: 'https://grab3d.com/models/characters/businessman/',
   },
   'hoodie-teen': {
     url: hoodieTeenUrl, lodUrl: hoodieTeenLod1Url, lod2Url: hoodieTeenLod2Url, gender: 'male', height: 1.68,
-    source: 'https://grab3d.com/models/characters/hoodie-teen/',
   },
   'construction-worker': {
     url: constructionWorkerUrl, lodUrl: constructionWorkerLod1Url, lod2Url: constructionWorkerLod2Url, gender: 'male', height: 1.82,
-    source: 'https://grab3d.com/models/characters/construction-worker/',
   },
   'casual-woman': {
     url: casualWomanUrl, lodUrl: casualWomanLod1Url, lod2Url: casualWomanLod2Url, gender: 'female', height: 1.70,
-    source: 'https://grab3d.com/models/characters/woman/',
   },
   'female-athlete': {
     url: femaleAthleteUrl, lodUrl: femaleAthleteLod1Url, lod2Url: femaleAthleteLod2Url, gender: 'female', height: 1.73,
-    source: 'https://grab3d.com/models/characters/female-athlete/',
   },
   'elderly-woman': {
     url: elderlyWomanUrl, lodUrl: elderlyWomanLod1Url, lod2Url: elderlyWomanLod2Url, gender: 'female', height: 1.62,
-    source: 'https://grab3d.com/models/characters/elderly-woman/',
   },
   nurse: {
     url: nurseUrl, lodUrl: nurseLod1Url, lod2Url: nurseLod2Url, gender: 'female', height: 1.71,
-    source: 'https://grab3d.com/models/characters/nurse/',
   },
   'teen-boy': {
     url: teenBoyUrl, lodUrl: teenBoyLod1Url, lod2Url: teenBoyLod2Url, gender: 'male', height: 1.66,
-    source: 'https://grab3d.com/models/characters/teen-character/',
   },
 };
 

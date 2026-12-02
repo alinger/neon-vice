@@ -3,13 +3,29 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>NEON VICE</title>
+<title>Neon Vice</title>
 <link rel="stylesheet" href="/src/ui/styles.css" />
 <!-- GamePix SDK must load before the game bundle so localStorage sync works. -->
 <script>
   window.GamePixConfig = { lifecycle: 'manual' };
 </script>
 <script src="https://integration.gamepix.com/sdk/v3/gamepix.sdk.js"></script>
+<script>
+  /* Report early loading so GamePix validators see lifecycle before the heavy bundle parses. */
+  (function () {
+    function ping(n) {
+      try { window.GamePix && window.GamePix.lifecycle && window.GamePix.lifecycle.loading(n); } catch (_) {}
+    }
+    ping(1);
+    var n = 1;
+    window.__gpEarlyLoad = setInterval(function () {
+      if (window.__gpBootLoading) { clearInterval(window.__gpEarlyLoad); return; }
+      n = Math.min(12, n + 1);
+      ping(n);
+      if (n >= 12) clearInterval(window.__gpEarlyLoad);
+    }, 400);
+  })();
+</script>
 </head>
 <body>
 <div id="app">

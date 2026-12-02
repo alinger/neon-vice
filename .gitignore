@@ -1,8 +1,11 @@
 node_modules/
 dist/
+dist-gamepix/
+docs/store/*.zip
 .DS_Store
 *.log
 .vite/
 .env
 .env.*
 !.env.example
+.venv-assets/

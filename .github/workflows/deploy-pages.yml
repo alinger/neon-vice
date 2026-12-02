@@ -31,12 +31,13 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: npm run build
+        # Multi-file relative assets (not 50MB single HTML) — required for GamePix Game URL + faster boot.
+        run: npx vite build --config vite.gamepix.config.js && node scripts/pack-gamepix.mjs --pages-only
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist-gamepix
 
   deploy:
     needs: build
