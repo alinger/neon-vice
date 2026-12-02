@@ -19,6 +19,7 @@ import { HUD, fmtTime, fmtScore } from '../ui/HUD.js';
 import {
   abilityName, districtName, propName, securityLabel, t,
 } from '../ui/i18n.js';
+import * as gamepix from '../platform/gamepix.js';
 import { GameAudio } from '../audio/Audio.js';
 import { HACK, HACK_STATES } from '../game/GameConfig.js';
 import { LineOfSight } from '../game/LineOfSight.js';
@@ -96,6 +97,9 @@ export class Game {
     this.lastFrame = 0;
     this.hudAccum = 0;
     this.introTimers = [];
+    this.gamepixStarted = false;
+    this.gamepixPaused = false;
+    this.gamepixResumePlaying = false;
   }
 
   async init() {
@@ -148,8 +152,15 @@ export class Game {
         }
       },
     });
-    this.hud.setLoadProgress(0.05, t('load.boot'));
+    const setProgress = (pct, text) => {
+      this.hud.setLoadProgress(pct, text);
+      gamepix.loading(Math.round(pct * 100));
+    };
+    this.setProgress = setProgress;
+    setProgress(0.05, t('load.boot'));
     this.hud.setMuteLabel(false);
+    gamepix.onPause(() => this.onGamePixPause());
+    gamepix.onResume(() => this.onGamePixResume());
 
     this.audio = new GameAudio();
     this.player = null;
@@ -158,12 +169,12 @@ export class Game {
     this.scene.add(this.effectsGroup);
 
     await this.nextFrame();
-    this.hud.setLoadProgress(0.12, t('load.city'));
+    this.setProgress(0.12, t('load.city'));
     await this.nextFrame();
 
     this.city = buildCity(this.scene, this.renderer);
     this.los = new LineOfSight(this.city.colliders);
-    this.hud.setLoadProgress(0.34, t('load.roads'));
+    this.setProgress(0.34, t('load.roads'));
     await this.nextFrame();
 
     this.destructibles = new DestructibleSystem({
@@ -172,14 +183,14 @@ export class Game {
       onBreak: (prop) => this.handlePropBreak(prop),
     });
     this.pedestrians = new PedestrianSystem({ scene: this.scene, city: this.city });
-    this.hud.setLoadProgress(0.44, t('load.models'));
+    this.setProgress(0.44, t('load.models'));
     await this.nextFrame();
     try {
       await this.pedestrians.init();
     } catch (err) {
       console.warn('Street crowd could not be loaded', err);
     }
-    this.hud.setLoadProgress(0.52, t('load.crowd'));
+    this.setProgress(0.52, t('load.crowd'));
     await this.nextFrame();
 
     this.player = new PlayerSystem({
@@ -192,7 +203,7 @@ export class Game {
     });
     this.player.onDamage = (amount, pos) => this.handlePlayerDamage(amount, pos);
     this.player.onDeath = () => this.handleDeath();
-    this.hud.setLoadProgress(0.48, t('load.player'));
+    this.setProgress(0.48, t('load.player'));
     await this.nextFrame();
     await this.player.init();
     this.destructibles.attachColliders(this.player.controller);
@@ -222,7 +233,7 @@ export class Game {
       });
     }
     this.hud.previewMinimap(this.city);
-    this.hud.setLoadProgress(0.58, t('load.drones'));
+    this.setProgress(0.58, t('load.drones'));
     await this.nextFrame();
 
     this.drones = new DroneSystem({
@@ -238,7 +249,7 @@ export class Game {
       points: this.city.chips,
       onCollect: () => this.handleChip(),
     });
-    this.hud.setLoadProgress(0.7, t('load.chips'));
+    this.setProgress(0.7, t('load.chips'));
     await this.nextFrame();
 
     this.abilities = new AbilitySystem({
@@ -267,12 +278,12 @@ export class Game {
       onPropHit: (prop, amount, source) => this.destructibles.damage(prop, amount, source),
     });
     this.weapon.onReloadDone = () => this.audio.reloadGun();
-    this.hud.setLoadProgress(0.8, t('load.vehicles'));
+    this.setProgress(0.8, t('load.vehicles'));
     await this.nextFrame();
 
     this.vehicles = new WorldVehicles({ scene: this.scene, player: this.player, city: this.city });
     await this.vehicles.init();
-    this.hud.setLoadProgress(0.9, t('load.audio'));
+    this.setProgress(0.9, t('load.audio'));
     await this.nextFrame();
 
     this.composer = new EffectComposer(this.renderer);
@@ -289,8 +300,9 @@ export class Game {
 
     this.player.setInputEnabled(false);
     this.player.setPointerActive(false);
-    this.hud.setLoadProgress(1, t('load.ready'));
+    this.setProgress(1, t('load.ready'));
     await this.nextFrame();
+    await gamepix.loaded();
     this.hud.finishLoading();
     this.status = 'title';
     this.hud.showTitle(this.loadBest());
@@ -306,6 +318,37 @@ export class Game {
     window.__ready = true;
     window.__diag = () => this.diagnostics();
     this.setupTestHarness();
+  }
+
+  onGamePixPause() {
+    if (this.gamepixPaused) return;
+    this.gamepixPaused = true;
+    this.gamepixResumePlaying = this.status === 'playing';
+    if (this.gamepixResumePlaying) {
+      this.status = 'paused';
+      this.hackHeld = false;
+      this.hackState = HACK_STATES.IDLE;
+      this.terminals?.releaseHack();
+      this.abilities?.cancel();
+      this.player?.setInputEnabled(false);
+      this.player?.setPointerActive(false);
+      // Keep the pause menu hidden — ads / Player overlays handle the UI.
+    }
+    this.audio?.pauseDuck(true);
+  }
+
+  onGamePixResume() {
+    if (!this.gamepixPaused) return;
+    this.gamepixPaused = false;
+    this.audio?.pauseDuck(false);
+    const userPauseVisible = this.hud?.screenPause
+      && !this.hud.screenPause.classList.contains('hidden');
+    if (this.gamepixResumePlaying && this.status === 'paused' && !userPauseVisible) {
+      this.status = 'playing';
+      this.player?.setInputEnabled(true);
+      this.requestPointer();
+    }
+    this.gamepixResumePlaying = false;
   }
 
   nextFrame() {
@@ -474,6 +517,7 @@ export class Game {
 
   pause() {
     if (this.status !== 'playing') return;
+    if (this.gamepixPaused) return;
     this.status = 'paused';
     this.hackHeld = false;
     this.hackState = HACK_STATES.IDLE;
@@ -491,6 +535,7 @@ export class Game {
 
   resume() {
     if (this.status !== 'paused') return;
+    if (this.gamepixPaused) return;
     this.status = 'playing';
     this.player.setInputEnabled(true);
     this.audio.pauseDuck(false);
@@ -555,6 +600,10 @@ export class Game {
     this.audio.startMusic();
     this.audio.pauseDuck(false);
     this.requestPointer();
+    if (!this.gamepixStarted) {
+      this.gamepixStarted = true;
+      gamepix.gameStart();
+    }
     this.queueIntro();
   }
 
@@ -605,6 +654,7 @@ export class Game {
     this.audio.pauseDuck(false);
     this.hud.setDeath(false);
     this.hud.showTitle(this.loadBest());
+    void gamepix.interstitial();
   }
 
   exitVehicleForReset() {
@@ -806,6 +856,7 @@ export class Game {
     this.terminals.resetProgress();
     this.audio.hit();
     this.hud.toast(t('toast.dead'), 'warn');
+    gamepix.sadMoment('signal_lost');
   }
 
   respawn() {
@@ -894,6 +945,8 @@ export class Game {
     };
     this.saveBest(state);
     this.hud.showWin(state);
+    gamepix.happyMoment('city_secured');
+    void gamepix.interstitial();
   }
 
   loadBest() {

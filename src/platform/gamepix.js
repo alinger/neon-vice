@@ -1,0 +1,101 @@
+/* Thin GamePix SDK wrapper. Safe no-op outside the GamePix Player
+   (GitHub Pages, localhost, Poki, file://). */
+
+const hasApi = () => typeof window !== 'undefined' && !!window.GamePix;
+
+export function isGamePix() {
+  return hasApi();
+}
+
+export function gamepixLang() {
+  try {
+    const code = window.GamePix?.lang?.();
+    return typeof code === 'string' ? code.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function loading(percentage) {
+  if (!hasApi()) return;
+  try {
+    const n = Math.max(0, Math.min(100, Math.round(Number(percentage) || 0)));
+    window.GamePix.lifecycle?.loading?.(n);
+  } catch {
+    /* ignore */
+  }
+}
+
+export async function loaded() {
+  if (!hasApi()) return;
+  try {
+    await window.GamePix.lifecycle?.loaded?.();
+  } catch {
+    /* ignore — never block boot */
+  }
+}
+
+export function gameStart() {
+  if (!hasApi()) return false;
+  try {
+    return !!window.GamePix.lifecycle?.gameStart?.();
+  } catch {
+    return false;
+  }
+}
+
+export function onPause(fn) {
+  if (!hasApi() || typeof fn !== 'function') return () => {};
+  try {
+    return window.GamePix.events?.on?.('pause', fn) || (() => {});
+  } catch {
+    return () => {};
+  }
+}
+
+export function onResume(fn) {
+  if (!hasApi() || typeof fn !== 'function') return () => {};
+  try {
+    return window.GamePix.events?.on?.('resume', fn) || (() => {});
+  } catch {
+    return () => {};
+  }
+}
+
+export async function interstitial() {
+  if (!hasApi()) return { success: false, message: 'GamePix Player not found' };
+  try {
+    return await window.GamePix.ads?.interstitial?.()
+      ?? { success: false, message: 'ads.interstitial unavailable' };
+  } catch (err) {
+    return { success: false, message: String(err?.message || err) };
+  }
+}
+
+export async function reward() {
+  if (!hasApi()) return { success: false, message: 'GamePix Player not found' };
+  try {
+    return await window.GamePix.ads?.reward?.()
+      ?? { success: false, message: 'ads.reward unavailable' };
+  } catch (err) {
+    return { success: false, message: String(err?.message || err) };
+  }
+}
+
+export function happyMoment(type) {
+  if (!hasApi()) return;
+  try {
+    window.GamePix.happyMoment?.(type);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function sadMoment(type) {
+  if (!hasApi()) return;
+  try {
+    window.GamePix.sadMoment?.(type);
+  } catch {
+    /* ignore */
+  }
+}

@@ -1,13 +1,19 @@
 import { Game } from './core/Game.js';
-import { initI18n, t } from './ui/i18n.js';
+import { initI18n, setLang, t } from './ui/i18n.js';
+import { gamepixLang, isGamePix } from './platform/gamepix.js';
 
 const boot = async () => {
   initI18n();
+  // Prefer GamePix Player language when hosted there (we only ship en/zh).
+  const gp = gamepixLang();
+  if (gp === 'zh') setLang('zh');
+  else if (gp) setLang('en');
+
   const game = new Game();
   window.game = game;
   try {
     await game.init();
-    console.log('[NEON VICE] ready');
+    console.log(`[NEON VICE] ready${isGamePix() ? ' · GamePix SDK' : ''}`);
   } catch (err) {
     console.error('[NEON VICE] boot failed', err);
     window.__error = String(err && err.stack ? err.stack : err);
