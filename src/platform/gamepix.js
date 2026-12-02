@@ -16,8 +16,11 @@ export function gamepixLang() {
   }
 }
 
+let lastLoadingPct = -1;
+let loadedSent = false;
+
 export function loading(percentage) {
-  if (!hasApi()) return;
+  if (!hasApi() || loadedSent) return;
   try {
     if (typeof window !== 'undefined') {
       window.__gpBootLoading = true;
@@ -27,6 +30,9 @@ export function loading(percentage) {
       }
     }
     const n = Math.max(0, Math.min(100, Math.round(Number(percentage) || 0)));
+    // GamePix expects monotonically increasing progress; ignore duplicates/regressions.
+    if (n <= lastLoadingPct) return;
+    lastLoadingPct = n;
     window.GamePix.lifecycle?.loading?.(n);
   } catch {
     /* ignore */
@@ -43,6 +49,11 @@ export async function loaded() {
         window.__gpEarlyLoad = null;
       }
     }
+    if (lastLoadingPct < 100) {
+      lastLoadingPct = 100;
+      try { window.GamePix.lifecycle?.loading?.(100); } catch { /* ignore */ }
+    }
+    loadedSent = true;
     await window.GamePix.lifecycle?.loaded?.();
   } catch {
     /* ignore — never block boot */

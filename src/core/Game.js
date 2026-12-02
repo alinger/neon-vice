@@ -203,7 +203,7 @@ export class Game {
     });
     this.player.onDamage = (amount, pos) => this.handlePlayerDamage(amount, pos);
     this.player.onDeath = () => this.handleDeath();
-    this.setProgress(0.48, t('load.player'));
+    this.setProgress(0.56, t('load.player'));
     await this.nextFrame();
     await this.player.init();
     this.destructibles.attachColliders(this.player.controller);
