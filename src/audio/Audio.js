@@ -16,6 +16,7 @@ export class GameAudio {
     this.musicGain = null;
     this.sfxGain = null;
     this.muted = false;
+    this.platformMuted = false;
     this.engine = null;
     this.sequencer = null;
     this.step = 0;
@@ -327,8 +328,20 @@ export class GameAudio {
   }
 
   setMuted(muted) {
-    this.muted = muted;
-    if (this.master) this.master.gain.setTargetAtTime(muted ? 0 : 0.55, this.ctx.currentTime, 0.1);
+    this.muted = !!muted;
+    this.applyMasterGain();
+  }
+
+  /** Platform/ad mute — does not change the player's own mute preference. */
+  setPlatformMuted(muted) {
+    this.platformMuted = !!muted;
+    this.applyMasterGain();
+  }
+
+  applyMasterGain() {
+    if (!this.master || !this.ctx) return;
+    const silent = this.muted || this.platformMuted;
+    this.master.gain.setTargetAtTime(silent ? 0 : 0.55, this.ctx.currentTime, 0.1);
   }
 
   pauseDuck(paused) {

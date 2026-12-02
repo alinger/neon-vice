@@ -87,6 +87,37 @@ export function onResume(fn) {
   }
 }
 
+function bindLegacy(name, fn) {
+  try {
+    window.GamePix[name] = fn;
+    if (window.GamePix.on) window.GamePix.on[name] = fn;
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Required by Testing Toolkit — mute for ads/tab blur without flipping user mute. */
+export function onSoundOff(fn) {
+  if (!hasApi() || typeof fn !== 'function') return () => {};
+  try {
+    bindLegacy('soundOff', fn);
+    return window.GamePix.events?.on?.('soundOff', fn) || (() => {});
+  } catch {
+    return () => {};
+  }
+}
+
+/** Restore audio after soundOff, respecting the player's own mute setting. */
+export function onSoundOn(fn) {
+  if (!hasApi() || typeof fn !== 'function') return () => {};
+  try {
+    bindLegacy('soundOn', fn);
+    return window.GamePix.events?.on?.('soundOn', fn) || (() => {});
+  } catch {
+    return () => {};
+  }
+}
+
 export async function interstitial() {
   if (!hasApi()) return { success: false, message: 'GamePix Player not found' };
   try {

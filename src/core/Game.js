@@ -161,6 +161,8 @@ export class Game {
     this.hud.setMuteLabel(false);
     gamepix.onPause(() => this.onGamePixPause());
     gamepix.onResume(() => this.onGamePixResume());
+    gamepix.onSoundOff(() => this.onGamePixSoundOff());
+    gamepix.onSoundOn(() => this.onGamePixSoundOn());
 
     this.audio = new GameAudio();
     this.player = null;
@@ -349,6 +351,15 @@ export class Game {
       this.requestPointer();
     }
     this.gamepixResumePlaying = false;
+  }
+
+  onGamePixSoundOff() {
+    this.audio?.setPlatformMuted(true);
+  }
+
+  onGamePixSoundOn() {
+    // Restore only if the player has not muted in-game.
+    this.audio?.setPlatformMuted(false);
   }
 
   nextFrame() {
