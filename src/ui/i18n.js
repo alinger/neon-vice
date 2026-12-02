@@ -3,6 +3,7 @@ const SUPPORTED = ['en', 'zh'];
 
 const dict = {
   en: {
+    'doc.title': 'NEON VICE',
     'brand.sub': 'NEON VICE CITY · 1987',
     'mission.kicker': 'LIVE OBJECTIVE',
     'mission.line': 'Capture nodes',
@@ -187,6 +188,7 @@ const dict = {
     'boot.failBody': 'The browser could not start the WebGL scene. Enable GPU acceleration and open with the latest Chrome / Edge.',
   },
   zh: {
+    'doc.title': 'NEON VICE · 霓虹罪恶城',
     'brand.sub': '霓虹罪恶城 · 1987',
     'mission.kicker': '当前任务目标 / LIVE OBJECTIVE',
     'mission.line': '接管接入节点',
@@ -387,6 +389,7 @@ function detectLang() {
 
 export function initI18n(force) {
   lang = SUPPORTED.includes(force) ? force : detectLang();
+  applyDocumentTitle();
   return lang;
 }
 
@@ -437,7 +440,13 @@ export function securityLabel(id) {
   return t(`security.${id}`);
 }
 
+export function applyDocumentTitle() {
+  if (typeof document === 'undefined') return;
+  document.title = t('doc.title');
+}
+
 export function applyStatic(root = document) {
+  applyDocumentTitle();
   root.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (!key) return;
