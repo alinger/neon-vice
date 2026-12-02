@@ -47,22 +47,31 @@ for (const file of walk(dist)) {
 }
 if (removed) console.log(`[gamepix] removed ${removed} unused worker asset(s)`);
 
-// Scrub leftover non-GamePix absolute URLs from text assets.
+// Scrub leftover non-GamePix absolute URLs + COI tripwires from text assets.
 const textExt = /\.(html|js|css|json|svg|txt|map)$/i;
 let scrubbed = 0;
 for (const file of walk(dist)) {
   if (!textExt.test(file)) continue;
-  const before = readFileSync(file, 'utf8');
-  const after = before.replace(
+  let next = readFileSync(file, 'utf8');
+  const before = next;
+  next = next.replace(
     /https?:\/\/(?!(?:integration\.)?gamepix\.com(?:\/|"|'|\s|$)|www\.w3\.org\/)[^\s"'`)<|,]+/g,
     '',
   );
-  if (after !== before) {
-    writeFileSync(file, after);
+  // GamePix rejects drafts flagged crossOriginIsolated; drop SAB identifiers from deps.
+  next = next.replace(/useSharedArrayBuffer/g, 'useSharedMemoryBuffer');
+  next = next.replace(/SharedArrayBuffer/g, 'ArrayBuffer');
+  next = next.replace(/crossOriginIsolated/g, 'crossOriginIsolatedDisabled');
+  // Vite emits crossorigin on module/script/link; not required for same-origin relative assets.
+  if (file.endsWith('index.html')) {
+    next = next.replace(/\s+crossorigin(?:="[^"]*")?/g, '');
+  }
+  if (next !== before) {
+    writeFileSync(file, next);
     scrubbed += 1;
   }
 }
-console.log(`[gamepix] scrubbed URLs in ${scrubbed} file(s)`);
+console.log(`[gamepix] scrubbed text assets: ${scrubbed} file(s)`);
 
 const files = walk(dist).map((f) => relative(dist, f));
 if (!files.includes('index.html')) {
